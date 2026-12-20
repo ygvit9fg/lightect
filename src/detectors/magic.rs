@@ -147,6 +147,11 @@ fn expected_for(ext: Option<&str>) -> Expect {
     }
 }
 
+/// True for extensions that should contain plain text / source code.
+pub fn is_text_like(ext: Option<&str>) -> bool {
+    matches!(expected_for(ext), Expect::Text)
+}
+
 /// Pure logic, easy to unit-test: (severity, title, detail).
 pub fn analyze(ext: Option<&str>, header: &[u8]) -> Vec<(Severity, String, String)> {
     let actual = sniff(header);

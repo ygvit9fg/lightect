@@ -18,11 +18,19 @@ Exit codes: `0` nothing notable, `1` at least one MEDIUM/HIGH finding, `2` scan 
 | Detector | What it flags |
 |---|---|
 | `magic-vs-extension` | Extension does not match real file type (e.g. Mach-O named `.pdf`) |
+| `trailing-data` | Data after the logical end of PNG / JPEG / GIF / PDF / ZIP, unusual PNG chunks, missing end marker. Prints an extract command (`tail -c +N`) |
+| `random-looking-text` | `.txt` / `.csv` / `.json` / source files whose contents look encrypted or packed (high entropy) |
+
+Notes:
+- Phone photos often legitimately carry a second JPEG or an MP4 after the first image
+  (MPF, motion photos); these are reported as LOW.
+- Big files are never loaded: chunk headers are walked with seeks, PDFs/ZIPs are searched
+  from the end. A 2 GB file scans in milliseconds with ~10 MB of memory.
 
 ## Roadmap
 
 - macOS: quarantine xattr, codesign/notarization, bundle contents
 - Archives: zip bomb, zip slip, symlinks, executables inside
-- Trailing data after end of file, entropy blocks
+- More formats for trailing data (MP4, WAV, ELF/Mach-O overlays)
 - `quarantine` / `restore` / `run` (sandboxed) subcommands
 - `watch ~/Downloads`
