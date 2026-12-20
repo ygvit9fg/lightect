@@ -22,6 +22,8 @@ Exit codes: `0` nothing notable, `1` at least one MEDIUM/HIGH finding, `2` scan 
 | `random-looking-text` | `.txt` / `.csv` / `.json` / source files whose contents look encrypted or packed (high entropy) |
 
 Notes:
+- Known vendor PNG chunks (Apple `iDOT`, C2PA `caBX`, ImageMagick `vpAg`) are not flagged;
+  other non-standard chunks are reported as LOW.
 - Phone photos often legitimately carry a second JPEG or an MP4 after the first image
   (MPF, motion photos); these are reported as LOW.
 - Big files are never loaded: chunk headers are walked with seeks, PDFs/ZIPs are searched

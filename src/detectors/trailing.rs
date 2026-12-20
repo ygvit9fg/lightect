@@ -59,6 +59,10 @@ const PNG_KNOWN: &[&str] = &[
     "IHDR", "PLTE", "IDAT", "IEND", "cHRM", "gAMA", "iCCP", "sBIT", "sRGB", "bKGD", "hIST",
     "tRNS", "pHYs", "sPLT", "tIME", "iTXt", "tEXt", "zTXt", "eXIf", "acTL", "fcTL", "fdAT",
     "cICP", "mDCV", "cLLI", "oFFs", "pCAL", "sCAL", "gIFg", "gIFx",
+    // Well-known vendor chunks, harmless and very common:
+    "iDOT", // Apple: multithreaded decoding hint (macOS/iOS screenshots)
+    "caBX", // C2PA / Content Credentials manifest (Adobe, AI image generators)
+    "vpAg", // ImageMagick: virtual page
 ];
 
 fn png<R: Read + Seek>(r: R, size: u64) -> io::Result<Layout> {
@@ -444,6 +448,25 @@ mod tests {
             w.extend([0, 0, 0, 0]);
         }
         assert_eq!(run(Kind::Png, &w).odd_chunks, vec!["stEg".to_string()]);
+    }
+
+    #[test]
+    fn png_vendor_chunks_are_not_odd() {
+        let mut w = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+        for (ty, data) in [
+            (b"IHDR", &[0u8; 13][..]),
+            (b"iDOT", &[1u8; 28][..]),
+            (b"caBX", &[2u8; 10][..]),
+            (b"IEND", &[][..]),
+        ] {
+            w.extend((data.len() as u32).to_be_bytes());
+            w.extend(ty);
+            w.extend(data);
+            w.extend([0, 0, 0, 0]);
+        }
+        let l = run(Kind::Png, &w);
+        assert!(l.odd_chunks.is_empty());
+        assert_eq!(l.end, Some(w.len() as u64));
     }
 
     #[test]
